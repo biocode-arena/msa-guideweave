@@ -1,0 +1,1150 @@
+{
+  "schema_version": "toolrepo-flow/1",
+  "tool": "GuideWeave",
+  "category": "msa",
+  "source": {
+    "files": [
+      "msalign.py",
+      "run.sh"
+    ]
+  },
+  "author": {
+    "model": "gpt-6-astra",
+    "date": "2026-11-11"
+  },
+  "inputs": [
+    {
+      "id": "proteins",
+      "label": "Proteins",
+      "format": "FASTA",
+      "read": true
+    }
+  ],
+  "outputs": [
+    {
+      "id": "alignment",
+      "label": "Alignment",
+      "format": "aligned FASTA"
+    }
+  ],
+  "stages": [
+    {
+      "id": "read",
+      "title": "Read and size sequences",
+      "detail": "Uppercase and ungap FASTA. n = count; W = sum of pairwise length products. Small: 2≤n≤40, W≤200M.",
+      "methods": [],
+      "condition": null,
+      "drops": null,
+      "reads": [
+        "proteins"
+      ],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            68,
+            68
+          ],
+          "snippet": "with open(path, \"r\", encoding=\"utf-8\") as handle:"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            75,
+            75
+          ],
+          "snippet": "records.append((name, \"\".join(parts).translate(TO_CAPS)))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            84,
+            84
+          ],
+          "snippet": "parts.append(\"\".join(ch for ch in line if ch != \"-\"))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            184,
+            184
+          ],
+          "snippet": "total += len(a) * len(b)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            348,
+            348
+          ],
+          "snippet": "n = len(records)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            349,
+            349
+          ],
+          "snippet": "work = estimated_pair_work(records)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            350,
+            350
+          ],
+          "snippet": "if n <= 40 and work <= 80_000_000:"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            365,
+            365
+          ],
+          "snippet": "if n <= 40 and work <= 200_000_000:"
+        }
+      ]
+    },
+    {
+      "id": "pair_dist",
+      "title": "Scale pair alignment scores",
+      "detail": "Use 1−clipped(score/min self-score); gaps cost 10+0.4×length. Save traceback links if W≤80M.",
+      "methods": [
+        "pairwise_distance/alignment_based/pairwise_alignment_score",
+        "gap_model/gap_costs/affine_gap_penalty"
+      ],
+      "condition": "If small",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            165,
+            165
+          ],
+          "snippet": "brow = BLOSUM62[ia]"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            174,
+            174
+          ],
+          "snippet": "x_curr[j] = max(m_prev[j] - 10.4, x_prev[j] - 0.4, y_prev[j] - 10.4)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            177,
+            177
+          ],
+          "snippet": "return max(m_prev[nb], x_prev[nb], y_prev[nb])"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            250,
+            250
+          ],
+          "snippet": "y_prev[j] -= 10.0"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            286,
+            286
+          ],
+          "snippet": "x_from_x = x_prev[j] - 0.4"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            331,
+            331
+          ],
+          "snippet": "return end_vals[state], pairs"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            350,
+            350
+          ],
+          "snippet": "if n <= 40 and work <= 80_000_000:"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            356,
+            356
+          ],
+          "snippet": "ps, pairs = pair_alignment(records[i][1], records[j][1])"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            357,
+            357
+          ],
+          "snippet": "denom = max(1.0, min(selfs[i], selfs[j]))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            358,
+            358
+          ],
+          "snippet": "dists[(i, j)] = 1.0 - max(0.0, min(1.0, ps / denom))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            360,
+            360
+          ],
+          "snippet": "library.setdefault((i, a_pos), []).append((j, b_pos))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            365,
+            365
+          ],
+          "snippet": "if n <= 40 and work <= 200_000_000:"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            369,
+            369
+          ],
+          "snippet": "ps = pair_score(records[i][1], records[j][1])"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            371,
+            371
+          ],
+          "snippet": "dists[(i, j)] = 1.0 - max(0.0, min(1.0, ps / denom))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            372,
+            372
+          ],
+          "snippet": "return cluster_from_distances(records, dists), {}"
+        }
+      ]
+    },
+    {
+      "id": "word_dist",
+      "title": "Compare sequence words",
+      "detail": "Blend shared 3-, 4-, reduced 5-mers (0.5, 0.3, 0.2); add 0.08 times relative length difference.",
+      "methods": [
+        "pairwise_distance/word_matching/kmer_fraction"
+      ],
+      "condition": "If n>40 or W>200M",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            126,
+            126
+          ],
+          "snippet": "(a, b, 3, 0.50),"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            127,
+            127
+          ],
+          "snippet": "(a, b, 4, 0.30),"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            128,
+            128
+          ],
+          "snippet": "(ar, br, 5, 0.20),"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            134,
+            134
+          ],
+          "snippet": "shared = sum(min(v, cb.get(key, 0)) for key, v in ca.items())"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            135,
+            135
+          ],
+          "snippet": "score += w * shared / denom"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            141,
+            141
+          ],
+          "snippet": "return min(1.0, max(0.0, 1.0 - sim + 0.08 * lr))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            376,
+            376
+          ],
+          "snippet": "dists[(i, j)] = kmer_distance(records[i][1], records[j][1])"
+        }
+      ]
+    },
+    {
+      "id": "library",
+      "title": "Align neighbour pairs",
+      "detail": "Use the union of 3 nearest neighbours per sequence; save bidirectional links within 80M pairwise cells.",
+      "methods": [],
+      "condition": "If word distances used",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            385,
+            385
+          ],
+          "snippet": "for _, j in sorted(neighbors)[:3]:"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            386,
+            386
+          ],
+          "snippet": "selected.add((min(i, j), max(i, j)))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            388,
+            388
+          ],
+          "snippet": "budget = 80_000_000"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            390,
+            390
+          ],
+          "snippet": "for i, j in sorted(selected, key=lambda pair: dists[pair]):"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            391,
+            391
+          ],
+          "snippet": "cost = len(records[i][1]) * len(records[j][1])"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            392,
+            392
+          ],
+          "snippet": "if cost > budget:"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            396,
+            396
+          ],
+          "snippet": "for a_pos, b_pos in pairs:"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            395,
+            395
+          ],
+          "snippet": "_, pairs = pair_alignment(records[i][1], records[j][1])"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            397,
+            397
+          ],
+          "snippet": "library.setdefault((i, a_pos), []).append((j, b_pos))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            398,
+            398
+          ],
+          "snippet": "library.setdefault((j, b_pos), []).append((i, a_pos))"
+        }
+      ]
+    },
+    {
+      "id": "tree",
+      "title": "Build an average-linkage tree",
+      "detail": "Join nearest clusters by UPGMA; average distances by sequence counts and set height to half the distance.",
+      "methods": [
+        "guide_tree/agglomerative_clustering/upgma"
+      ],
+      "condition": "If n>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            201,
+            201
+          ],
+          "snippet": "d, a, b = heappop(heap)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            206,
+            206
+          ],
+          "snippet": "merged = Cluster([], ca.ids + cb.ids, a, b, d / 2.0, True)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            218,
+            218
+          ],
+          "snippet": "nd = (sa * da + sb * db) / (sa + sb)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            220,
+            220
+          ],
+          "snippet": "heappush(heap, (nd, x, m))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            362,
+            362
+          ],
+          "snippet": "return cluster_from_distances(records, dists), library"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            372,
+            372
+          ],
+          "snippet": "return cluster_from_distances(records, dists), {}"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            400,
+            400
+          ],
+          "snippet": "return cluster_from_distances(records, dists), library"
+        }
+      ]
+    },
+    {
+      "id": "weights",
+      "title": "Weight sequences by branches",
+      "detail": "Sum branch lengths divided by descendant counts; floor at 1e−6, then normalize to mean one.",
+      "methods": [
+        "sequence_weighting/tree_derived_weights/tree_branch_weights"
+      ],
+      "condition": null,
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            409,
+            409
+          ],
+          "snippet": "weights[node.ids[0]] += max(acc, 1.0e-6)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            413,
+            413
+          ],
+          "snippet": "branch = max(0.0, node.height - child.height)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            414,
+            414
+          ],
+          "snippet": "visit(child_idx, acc + branch / max(1, len(child.ids)))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            417,
+            417
+          ],
+          "snippet": "mean = sum(weights) / len(weights)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            420,
+            420
+          ],
+          "snippet": "return [w / mean for w in weights]"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            729,
+            729
+          ],
+          "snippet": "weights = sequence_weights(clusters, len(records))"
+        }
+      ]
+    },
+    {
+      "id": "profiles",
+      "title": "Score profile columns",
+      "detail": "Sum weighted BLOSUM62 pairs; keep the six largest residue frequencies per column without renormalizing.",
+      "methods": [
+        "residue_scoring/profile_scores/sum_of_pairs_profile"
+      ],
+      "condition": "If n>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            425,
+            425
+          ],
+          "snippet": "total = sum(weights[i] for i in ids)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            434,
+            434
+          ],
+          "snippet": "freqs[col][idx] += w"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            441,
+            441
+          ],
+          "snippet": "vals = [(a, freqs[col][a] * inv_total) for a in range(20) if freqs[col][a]]"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            443,
+            443
+          ],
+          "snippet": "compact.append(vals[:6])"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            455,
+            455
+          ],
+          "snippet": "row = BLOSUM62[a]"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            456,
+            456
+          ],
+          "snippet": "col.append(sum(v * row[b] for b, v in freq))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            519,
+            519
+          ],
+          "snippet": "freq_a, nongap_a, _ = profile(rows_a, ids_a, weights)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            520,
+            520
+          ],
+          "snippet": "freq_b, nongap_b, _ = profile(rows_b, ids_b, weights)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            521,
+            521
+          ],
+          "snippet": "sub_b = transformed_columns(freq_b)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            558,
+            558
+          ],
+          "snippet": "score += v * sb[aa]"
+        }
+      ]
+    },
+    {
+      "id": "support",
+      "title": "Add residue-link support",
+      "detail": "Add direct link support weighted by both sequences; scale by 0.8 divided by the two profile weight totals.",
+      "methods": [
+        "residue_scoring/consistency_scores/consistency_transformation"
+      ],
+      "condition": "If links exist",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            487,
+            487
+          ],
+          "snippet": "if not library:"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            500,
+            500
+          ],
+          "snippet": "scale = CONSISTENCY_SCALE / max(1.0e-9, total_a * total_b)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            506,
+            506
+          ],
+          "snippet": "for other_seq, other_pos in library.get((seq_id, pos), ()):"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            509,
+            509
+          ],
+          "snippet": "row_bonus[col] = row_bonus.get(col, 0.0) + scale * wa * weights[other_seq]"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            522,
+            522
+          ],
+          "snippet": "bonuses = consistency_bonus(rows_a, ids_a, rows_b, ids_b, weights, library)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            560,
+            560
+          ],
+          "snippet": "score += bonuses[ai].get(bj, 0.0)"
+        }
+      ]
+    },
+    {
+      "id": "align",
+      "title": "Align profile columns",
+      "detail": "Global DP: q = residue occupancy, r=max(0.35,q); gap open=8.5r+3q, extension=0.35r.",
+      "methods": [
+        "gap_model/gap_costs/position_specific_gap_penalty",
+        "alignment_algorithm/dynamic_programming/global_dp"
+      ],
+      "condition": "If n>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            435,
+            435
+          ],
+          "snippet": "nongap[col] += w"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            444,
+            444
+          ],
+          "snippet": "nongap[col] *= inv_total"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            467,
+            467
+          ],
+          "snippet": "rare = max(0.35, min(1.0, ng))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            468,
+            468
+          ],
+          "snippet": "opens.append(-(8.5 * rare + 3.0 * ng))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            469,
+            469
+          ],
+          "snippet": "exts.append(-0.35 * rare)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            523,
+            523
+          ],
+          "snippet": "open_a, ext_a = gap_costs(nongap_a)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            524,
+            524
+          ],
+          "snippet": "open_b, ext_b = gap_costs(nongap_b)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            574,
+            574
+          ],
+          "snippet": "x_from_m = m_prev[j] + go_a + ge_a"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            576,
+            576
+          ],
+          "snippet": "x_from_x = x_prev[j] + ge_a"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            588,
+            588
+          ],
+          "snippet": "y_from_m = m_curr[j - 1] + go_b + ge_b"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            590,
+            590
+          ],
+          "snippet": "y_from_y = y_curr[j - 1] + ge_b"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            602,
+            602
+          ],
+          "snippet": "end_vals = (m_prev[nb], x_prev[nb], y_prev[nb])"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            603,
+            603
+          ],
+          "snippet": "best_state = max(range(3), key=lambda state: end_vals[state])"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            619,
+            619
+          ],
+          "snippet": "ops.append((1, 1))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            620,
+            620
+          ],
+          "snippet": "state = trace_m[i][j]"
+        }
+      ]
+    },
+    {
+      "id": "merge",
+      "title": "Merge aligned profiles",
+      "detail": "Trace back the global alignment; insert gaps in child rows and merge profiles from leaves to root.",
+      "methods": [
+        "assembly_strategy/guide_tree_guided/progressive_profile_merging"
+      ],
+      "condition": "If n>1",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            636,
+            636
+          ],
+          "snippet": "for take_a, take_b in ops:"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            639,
+            639
+          ],
+          "snippet": "built[r].append(row[pa])"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            643,
+            643
+          ],
+          "snippet": "built[r].append(\"-\")"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            647,
+            647
+          ],
+          "snippet": "built[off + r].append(row[pb])"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            651,
+            651
+          ],
+          "snippet": "built[off + r].append(\"-\")"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            652,
+            652
+          ],
+          "snippet": "return [\"\".join(row) for row in built], ids_a + ids_b"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            660,
+            660
+          ],
+          "snippet": "left = rec(node.left)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            661,
+            661
+          ],
+          "snippet": "right = rec(node.right)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            662,
+            662
+          ],
+          "snippet": "rows, ids = align_profiles(left, right, weights, library)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            663,
+            663
+          ],
+          "snippet": "return Cluster(rows, ids)"
+        }
+      ]
+    },
+    {
+      "id": "refine",
+      "title": "Realign clades and leaves",
+      "detail": "Remove split-side gap columns; accept all realignments: up to 6 clades+n leaves if n≤40, else 4+8.",
+      "methods": [],
+      "condition": "If n≥4",
+      "drops": null,
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            696,
+            696
+          ],
+          "snippet": "left = remove_gaponly(left_rows, left_ids)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            697,
+            697
+          ],
+          "snippet": "right = remove_gaponly(right_rows, right_ids)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            698,
+            698
+          ],
+          "snippet": "rows, ids = align_profiles(left, right, weights, library)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            699,
+            699
+          ],
+          "snippet": "return Cluster(rows, ids)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            703,
+            705
+          ],
+          "snippet": "nseq = len(weights)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            708,
+            708
+          ],
+          "snippet": "if node.left >= 0 and 1 < len(node.ids) < nseq - 1"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            710,
+            710
+          ],
+          "snippet": "internal.sort(key=lambda ids: abs(len(ids) - nseq / 2.0))"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            711,
+            711
+          ],
+          "snippet": "split_limit = 6 if nseq <= 40 else 4"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            712,
+            712
+          ],
+          "snippet": "leaf_limit = nseq if nseq <= 40 else 8"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            714,
+            714
+          ],
+          "snippet": "aln = refine_once(aln, ids, weights, library)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            718,
+            718
+          ],
+          "snippet": "leaves = sorted(range(nseq), key=lambda seq_id: weights[seq_id], reverse=True)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            720,
+            720
+          ],
+          "snippet": "aln = refine_once(aln, [seq_id], weights, library)"
+        }
+      ]
+    },
+    {
+      "id": "output",
+      "title": "Clean and write the alignment",
+      "detail": "Restore input order, pad rows, remove all-gap columns and write aligned FASTA with 80-character lines.",
+      "methods": [],
+      "condition": null,
+      "drops": "all-gap columns",
+      "reads": [],
+      "evidence": [
+        {
+          "file": "msalign.py",
+          "lines": [
+            107,
+            107
+          ],
+          "snippet": "for i in range(0, len(row), 80):"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            108,
+            108
+          ],
+          "snippet": "handle.write(row[i:i + 80] + \"\\n\")"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            109,
+            109
+          ],
+          "snippet": "os.replace(tmp, path)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            670,
+            670
+          ],
+          "snippet": "any(row[c] != \"-\" for row in rows)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            673,
+            673
+          ],
+          "snippet": "return [\"\".join(ch for ch, k in zip(row, keep) if k) for row in rows]"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            735,
+            735
+          ],
+          "snippet": "out_rows[seq_id] = row"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            737,
+            737
+          ],
+          "snippet": "out_rows = [row + \"-\" * (width - len(row)) for row in out_rows]"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            738,
+            738
+          ],
+          "snippet": "out_rows = strip_all_gap_columns(out_rows)"
+        },
+        {
+          "file": "msalign.py",
+          "lines": [
+            739,
+            739
+          ],
+          "snippet": "write_fasta(argv[2], [name for name, _ in records], out_rows)"
+        }
+      ]
+    }
+  ],
+  "rows": [
+    [
+      "read"
+    ],
+    [
+      "pair_dist"
+    ],
+    [
+      "word_dist"
+    ],
+    [
+      "library"
+    ],
+    [
+      "tree"
+    ],
+    [
+      "weights"
+    ],
+    [
+      "profiles"
+    ],
+    [
+      "support"
+    ],
+    [
+      "align"
+    ],
+    [
+      "merge"
+    ],
+    [
+      "refine"
+    ],
+    [
+      "output"
+    ]
+  ],
+  "loops": [
+    {
+      "first_row": 6,
+      "last_row": 9,
+      "label": "At each internal guide-tree node"
+    }
+  ],
+  "bypass": []
+}
