@@ -74,8 +74,8 @@
 <rect x="16" y="930" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
 <text x="28" y="949.96" font-size="11" fill="#56657a" font-weight="600">Residue scoring · If links exist</text>
 <text x="28" y="972.04" font-size="14" fill="#202c3a" font-weight="600">Add residue-link support</text>
-<text x="28" y="992.32" font-size="12" fill="#56657a">Add direct link support weighted by both sequences; scale by 0.8</text>
-<text x="28" y="1007.32" font-size="12" fill="#56657a">divided by the two profile weight totals.</text>
+<text x="28" y="992.32" font-size="12" fill="#56657a">Add direct link support weighted by both sequences; scale by 0.8 /</text>
+<text x="28" y="1007.32" font-size="12" fill="#56657a">product of the two profile weight totals.</text>
 </g>
 <g data-stage="align">
 <rect x="16" y="1043" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
@@ -95,8 +95,8 @@
 <rect x="16" y="1277" width="448" height="89" fill="#ffffff" stroke="#c3ccd2" rx="6" stroke-dasharray="4 3"/>
 <text x="28" y="1296.96" font-size="11" fill="#56657a" font-weight="600">If n≥4</text>
 <text x="28" y="1319.04" font-size="14" fill="#202c3a" font-weight="600">Realign clades and leaves</text>
-<text x="28" y="1339.32" font-size="12" fill="#56657a">Remove split-side gap columns; accept all realignments: up to 6</text>
-<text x="28" y="1354.32" font-size="12" fill="#56657a">clades+n leaves if n≤40, else 4+8.</text>
+<text x="28" y="1339.32" font-size="12" fill="#56657a">Remove all-gap columns per half; realign up to 6 clades+n leaves if</text>
+<text x="28" y="1354.32" font-size="12" fill="#56657a">n≤40, else 4 clades+8 leaves; accept all.</text>
 </g>
 <g data-stage="output">
 <rect x="16" y="1390" width="448" height="86" fill="#ffffff" stroke="#c3ccd2" rx="6"/>

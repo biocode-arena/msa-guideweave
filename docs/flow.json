@@ -625,7 +625,7 @@
     {
       "id": "support",
       "title": "Add residue-link support",
-      "detail": "Add direct link support weighted by both sequences; scale by 0.8 divided by the two profile weight totals.",
+      "detail": "Add direct link support weighted by both sequences; scale by 0.8 / product of the two profile weight totals.",
       "methods": [
         "residue_scoring/consistency_scores/consistency_transformation"
       ],
@@ -913,7 +913,7 @@
     {
       "id": "refine",
       "title": "Realign clades and leaves",
-      "detail": "Remove split-side gap columns; accept all realignments: up to 6 clades+n leaves if n≤40, else 4+8.",
+      "detail": "Remove all-gap columns per half; realign up to 6 clades+n leaves if n≤40, else 4 clades+8 leaves; accept all.",
       "methods": [],
       "condition": "If n≥4",
       "drops": null,

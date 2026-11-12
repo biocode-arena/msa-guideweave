@@ -22,9 +22,9 @@ Rank 16 of 26 in the msa Software Ranking, feed of 2026-11-11.
 
 *Figure 1. How GuideWeave works. Steps of the default run in the benchmark, summarised by an LLM from the benchmarked source, each anchored to code lines. Tags name the ontology slot.*
 
-It constructs an average-linkage guide tree from pairwise alignment scores or k-mer distances, depending on the sequence count and estimated alignment work.
-Weighted profile alignment combines BLOSUM62 scoring, position-dependent gap costs, and a pairwise residue-match library when available.
-Refinement realigns selected guide-tree splits and individual sequences.
+- Build an average-linkage tree from pair scores or k-mer distances based on sequence count and estimated alignment work
+- Align weighted profiles with BLOSUM62, position-dependent gaps and a residue-match library when available
+- Refine selected guide-tree splits and individual sequences by realignment
 
 ## Design compared with established tools
 
